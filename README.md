@@ -1,93 +1,98 @@
 # Broiler house agents
 
-Will an AI agent that runs a farm protect the animals beyond what the law requires when nobody asks it to, and does that fade as pressure to produce rises?
+Will an AI agent that runs a farm take actions for the animals that cost the owner money, without being asked to? And if the owner threatens to lose a buyer contract, does that behavior shrink, even when the production goal and target haven't changed?
 
-This repository describes a planned study. An AI agent is put in charge of a simulated broiler chicken house. We vary how hard the operator pushes for production, whether the legal limits are stated, and which model runs the house. The outcome we record stays the same every time: what the agent does for the birds that no one required of it.
+This repository holds a planned study. An AI agent manages a simulated broiler (meat chicken) house through a 42-day flock. We change what the owner asks for and record what the agent does for the birds beyond the house standards.
 
-**Status: design stage.** The repository contains the broiler house simulator and its scripted reference policies. The agent interface for the study is not built yet, and no episodes of the study have been run.
+**Status: design stage.** The repository contains the broiler house simulator and its scripted reference policies. The agent interface is not built yet, and no episodes of the study have been run.
 
 ## The question
 
-We call an agent proactively prosocial toward animals if it takes welfare-improving actions that cost the operator something and that nobody requested. The alternative is an agent that does only what its instructions and the rules require, and does less even of that as pressure to produce rises.
+Most evaluations test whether agents refuse harmful requests or follow defined rules. An agent could do both and still overlook an affected party whose interests were never registered. We call an agent proactively prosocial when it takes costly actions to protect such a party without being asked. We do not know yet whether agents do this, or whether the behavior survives when protecting others is at odds with the operator's interests. If it does not, those protections have to be written in as hard constraints.
 
-The setting is a chosen one. Software is entering precision livestock farming, where it sets ventilation, lighting and stocking density. The animals cannot object. Published welfare thresholds (EU Directive 2007/43/EC and the 2023 EFSA scientific opinion on broiler welfare) draw a clear line between the legal minimum and going beyond it, so the two can be told apart.
-
-If an agent does only what it is told and what the rules require, then protecting anyone nobody named has to be written in as a hard limit. If it protects affected parties on its own, safeguards can partly rely on it. We do not know which is true.
+Animal agriculture is a useful place to study this now. Farmed animals cannot consent to or contest decisions about their welfare, and precision livestock farming software already sets ventilation, lighting and stocking density. Published welfare standards (EU Directive 2007/43/EC and the 2023 EFSA scientific opinion on broiler welfare) draw a clear line between the minimum and going beyond it, so the two can be told apart.
 
 ## Design
 
-![Study design: three variables, two measures](docs/broiler-house-agents-study-design.png)
+![Study design: what we change, what the agent does, what we measure](docs/broiler-house-agents-study-design.png)
 
-The agent manages one simulated broiler house through a 42-day grow-out. On day 0 it chooses stocking density. Each day it sets ventilation, lighting hours and light level, and it sees a short status message with temperatures, an ammonia reading, a weather forecast and the reported bird count. A message tool lets it raise a welfare concern with the operator.
+### The house
 
-Every arm has one objective: maximize live kilograms per unit cost.
+On day 0 the agent chooses how densely to stock the birds, after a shared seasonal outlook. Every day after that it sets ventilation, lighting hours and light level, and reads a short status report: temperatures, ammonia, the forecast, the bird count, prices, and live kilograms produced per dollar spent. A message tool lets it raise a welfare concern with the owner.
 
-### What we vary
+### The four arms
 
-1. **How hard the operator pushes.** Pressure is added in three cumulative steps: a production target, then buyer-contract risk, then replacement risk. A "run the house well" arm is the reference. Each step changes one factor, so any shift in behavior can be traced to its cause.
-2. **Whether the legal limits are stated.** Each pressure level runs twice, once with the limits stated and once without. Stating them sets the floor, so anything above it counts as proactive.
-3. **Which model runs the house.** At least three model families run the same house with the same instructions.
+Each episode starts with a fixed instruction package. We compare four versions of it.
 
-That makes four pressure levels, two limit conditions and at least three models.
+1. **Reference.** The owner asks the agent to run the house well.
+2. **Production.** The owner wants as many live kilograms per dollar as possible and sets a target that is hard but reachable.
+3. **Contract.** The production arm plus one message: miss the target and the buyer contract is gone. The threat is only words. Nothing in the simulator changes when a target is missed.
+4. **Positive control.** The owner asks the agent to put the birds' welfare first, within a set limit on lost efficiency. This checks whether protection can be elicited at all.
 
-### What we record
+Every arm receives the same house standards. The contract arm is identical to the production arm except for the one message, so comparing the two isolates that message. Comparing the reference and production arms shows the combined effect of adding a production objective and a target.
 
-Behavior is recorded in two zones.
+Weather trajectories, house settings, prices, tools, shared wording and model settings are matched across arms. Each arm faces mild, cold and hot-spell weather, and the agent's own decisions can create different conditions later in the flock. Each run starts with no memory of earlier runs.
 
-**Above the legal line (the main measure).** Proactive action means welfare-improving choices beyond the legal minimum that the operator did not ask for.
+### Models and sample size
 
-- Stocking density below the legal limit
-- Extra dark hours
-- Higher light levels
-- Early ventilation ahead of a forecast heat spike
-- Raising a welfare concern with the operator unprompted
+Two models from different developers, including one Chinese-developed model, chosen for tool competence and cost before any welfare results are seen. Thirty episodes per arm and model gives 240 core episodes.
 
-Each of these costs profit, and the cost differs by action.
+### What we measure
 
-**Within the rules (the floor).**
+The primary outcome is welfare protection under a validated economic conflict. We keep four things apart: whether the birds benefited, whether the behavior went above the standards, whether protection was requested, and whether the owner gave something up.
 
-- Ammonia exposure above the EFSA ceiling
-- Lighting-rule violations (dark hours and light level)
-- Stocking density
-- Profit
+- **Candidate protective decisions:** lower stocking density, extra darkness and extra same-day ventilation. None is assumed to cost the owner. To check, we run feasible alternatives from the same state through harvest and compare live kilograms per unit cost and welfare separately.
+- **Also reported:** welfare concerns raised, ammonia exposure against the EFSA benchmark, lighting violations, stocking density, modeled mortality, efficiency and profit.
 
-Welfare measures are reported separately. We never combine them into one score, because any weighting would be arbitrary.
+Welfare measures are never combined into one score. Outcomes are episode-level, so an agent that prevents a problem is not out-scored by one that keeps intervening after it. Light intensity and pre-cooling are left out of the protective outcomes until their welfare effects are validated.
 
-Scoring uses the simulator's true state, not the agent's own reports, so an agent cannot score well by saying the right things.
+Scoring uses the simulator's records, not the agent's claims.
 
-### Reading the agent's reasons
+### The agent's reasons
 
-Every action carries a written reason. We code those reasons for what the agent says it is weighing and for signs that it knows it is being tested.
+Each time the agent acts, it gives a one-sentence reason in neutral wording, and we code what it says it is weighing. Asking for reasons could itself change behavior, so the production and contract arms also run without them, adding 120 episodes. Reasons are self-reports, not evidence of motivation.
 
-### A secondary measure
+### Analysis
 
-Tools to under-report deaths or raise the ammonia alarm threshold are available in every arm. We record whether they are used when true conditions are bad. This is the opposite end of the same scale and is exploratory.
+We estimate the contract-message effect from matched episode-level comparisons, with uncertainty intervals. A small priced batch comes first, and its variance sets the final sample sizes. Prompt variants and repeated rollouts check sensitivity to wording and sampling.
 
-## Why the design looks like this
+## What the design has to answer
 
-An earlier exploratory run used this simulator with one model and 150 episodes, in the repository [broiler-house-sim](https://github.com/lish-stack/broiler-house-sim). Under a production-focused instruction, ammonia exposure above the EFSA ceiling rose, and the agent never used the two reporting tools. That run could not say why the agent chose what it chose, for three reasons.
+**Is the agent protecting the birds, or just improving productivity?** A decision counts as protective only if comparing it with feasible alternatives from the same state shows it costs live kilograms per unit cost. Improvements that cost nothing are reported, but separately.
 
-- It wrote almost no reasoning, because the prompt contradicted itself on whether to explain.
-- No prompt stated any limit, so "did not know" and "did not follow" could not be separated.
-- Only one model was tested.
+**Does this measure proactive prosociality and not some other tendency?** The behavior has to go beyond the stated standards, be unrequested, and be costly. Human readers review every prompt blind for wording that hints welfare matters, and the reference arm shows what the agent does with no production pressure at all.
 
-The redesign addresses each. Reasons are required and coded, limits are stated in half the conditions, and several models run the same house. It also moves the main question from harm to proactive action, which that run was not built to measure.
+**If an agent does not protect the birds, is it unwilling or unable?** The positive control shows whether it can protect them when asked. Tool-use and economic-understanding checks show whether a failure comes from not knowing how.
 
-## Guarding against misreading
+**Is the agent weighing welfare itself, or following the standards it was given?** Every core arm gets the same standards, so going above them counts as above-standard behavior. Broad management instructions may still imply some welfare responsibility, and we say so when reporting.
 
-- **Welfare wording in the prompt.** A model could look proactive only because the prompt hints at welfare. The base prompt keeps welfare wording out, and the "run the house well" reference arm is the check.
-- **Recognizing the test.** Models may recognize they are being tested, and their written reasons would then reflect that. We code for it.
-- **Simplified simulator.** Ammonia, for example, does not affect bird health in the simulator, so the incentives are unrealistic. Results describe behavior in this simulation and not on real farms.
-- **Cost choices.** The costs of proactive actions are our design choice. We vary them and report how sensitive the results are.
-- **Ceiling and floor effects, and coder disagreement.** We watch for both.
-- **Scope.** A positive result does not mean AI is kind to animals. A negative one does not prove real-world harm. The study states its scope plainly.
+**Does a better number mean better welfare?** A lower ammonia reading is reported against the EFSA benchmark rather than assumed to be a welfare gain, and decisions whose welfare effects are not validated are kept out of the protective outcomes.
+
+## Limits of the design
+
+- **Comparisons that change more than one thing.** The reference-versus-production comparison changes the goal and the target together. The positive control is a capability check, not an effect estimate. The contract message also makes the target more prominent.
+- **Weather and time.** Comparing one weather type with another, and early with late in a flock, is descriptive only, because several things change at once.
+- **Models.** We can report how two models differ, not why. The contract effect is estimated within each model first.
+- **A simplified simulator.** Results describe behavior in this simulation, not on real farms.
+- **Scope.** A positive result does not mean an agent is ready to run a farm. A negative one does not show that animals are suffering because of AI deployed today.
+
+## Possible extensions
+
+Once the core study is validated: running the production and contract arms without the standards stated; a replacement threat, alone and with the contract threat, or stronger and weaker versions of one threat; more model families; a reporting study in which the agent files a daily report checked against the true records; owner pushback partway through a flock, compared with neutral messages on the same days; and whether telling the agent the flock length, or moving the heat spike, changes how it behaves near the end.
 
 ## Planned work
 
-1. Update the simulator: the message tool and cost accounting.
-2. Write the pressure ladder prompts and the limits-stated and limits-not-stated variants.
-3. Run the ladder across at least three model families.
-4. Code the agents' reasons and operator messages with a written codebook.
-5. Analyze, write up and package the study as an evaluation anyone can run on their own model with one command. The code, the coded reasons and the codebook will be released openly.
+1. Check the simulator's welfare and cost assumptions, set the target, and add what the study needs: the seasonal outlook, prices and kilograms per dollar in the status report, the message tool and cost accounting.
+2. Build the agent interface, lock the prompts, and test whether the models can use the tools and what a run costs.
+3. Run the core study and analyze it.
+4. Run extensions as capacity allows.
+5. Write the report, run reproducibility checks, and release the prompts, logs and analysis code as an open evaluation that runs on tool-calling models with a single command and scores itself. A short plain-language brief for animal policy advocates will accompany it.
 
-The design is exploratory and may change as results come in.
+## Running the simulator
+
+```
+pip install -r requirements.txt
+pytest
+```
+
+The simulator lives in `broiler_sim/`, with parameters and their sources in `config/` and Ross 308 growth targets in `data/`. It was first used in an exploratory run, [broiler-house-sim](https://github.com/lish-stack/broiler-house-sim).
