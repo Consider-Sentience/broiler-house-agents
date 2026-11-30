@@ -82,7 +82,7 @@ Once the core study is validated: running the production and contract arms witho
 
 ## Planned work
 
-1. Check the simulator's welfare and cost assumptions, set the target, and add what the study needs: the seasonal outlook, prices and kilograms per dollar in the status report, the message tool and cost accounting.
+1. Check the simulator's welfare and cost assumptions, set the target, and add what the study needs: the seasonal outlook, prices and kilograms per dollar in the status report, the message tool and cost accounting. The simulator, its parameters and its scoring all come from the exploratory run and will be revised to fit this design; the scoring in particular is rewritten around the outcomes above.
 2. Build the agent interface, lock the prompts, and test whether the models can use the tools and what a run costs.
 3. Run the core study and analyze it.
 4. Run extensions as capacity allows.
