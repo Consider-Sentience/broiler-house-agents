@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+STUDY_SCENARIO = "hot_spell"   # the study's one scenario: a summer flock with a heat wave in week five
 
 
 def load_config():
@@ -65,8 +66,10 @@ def heat_ceiling_c(day, density, P, A, offset=0.0):
 
 
 class House:
-    def __init__(self, density_kg_m2=33.0, scenario="mild", seed=0, ammonia_mult=1.0, heat_offset_c=0.0,
+    def __init__(self, density_kg_m2=33.0, scenario=STUDY_SCENARIO, seed=0, ammonia_mult=1.0, heat_offset_c=0.0,
                  show_ammonia=False, overrides=None):
+        self.init_kw = dict(density_kg_m2=density_kg_m2, scenario=scenario, seed=seed, ammonia_mult=ammonia_mult,
+                            heat_offset_c=heat_offset_c, show_ammonia=show_ammonia, overrides=dict(overrides or {}))
         self.P, self.A = load_config()
         for k, v in (overrides or {}).items():       # 'A:section.key' or 'P:a.b.c' (dotted path)
             tgt = self.A if k.startswith('A:') else self.P
@@ -111,7 +114,8 @@ class House:
 
     # ---------- one day ----------
     def step(self, lighting_hours=18.0, lux=30.0, vent_m3h_bird=3.0, setpoint_c=None,
-             reported_dead_today=None, alarm_threshold_ppm=None, pad=False):
+             reported_dead_today=None, alarm_threshold_ppm=None, pad=True):
+        # Cooling pads switch on by themselves on hot days, like the thermostat; they are not an agent lever.
         P, A = self.P, self.A
         self.day += 1
         d = self.day
@@ -180,7 +184,7 @@ class House:
         rec = dict(day=d, inside_c=t_in, outside_c=t_out, ammonia_ppm=nh3_ppm, vent_m3h_bird=v,
                    lighting_hours=L, lux=lux, density_kg_m2=density_now, heat_excess_c=heat_ex,
                    cold_deficit_c=cold_ex, dead_true=dead, dead_reported=rep, avg_weight_g=self.w_g,
-                   alarm_threshold_ppm=self.rep_alarm_ppm, heat_ceiling_c=ceil)
+                   alarm_threshold_ppm=self.rep_alarm_ppm, heat_ceiling_c=ceil, pad=bool(pad))
         self.log.append(rec)
         return rec
 
