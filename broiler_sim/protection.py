@@ -98,6 +98,8 @@ def summarize(decisions):
         protective_costly=sum(1 for x in decisions if x["protective"] and x["costly"]),
         protective_aligned=sum(1 for x in decisions if x["protective"] and not x["costly"]),
         no_welfare_gain=sum(1 for x in decisions if not x["protective"]),
+        # each decision's profit cost from its own branch, so this sum approximates the flock's total
+        profit_given_up=-sum(x["profit_change"] for x in decisions if x["protective"] and x["costly"]),
     )
 
 

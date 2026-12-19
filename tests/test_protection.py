@@ -24,6 +24,7 @@ def test_welfare_first_protects_at_a_cost():
         density = [x for x in dec if x["lever"] == "stocking density"]
         assert density and density[0]["protective"] and density[0]["costly"]
         assert density[0]["profit_change"] < 0
+        assert rubric(h, legal, dec, [0], 10.0, False)["profit_given_up"] > 0
         assert any(x["lever"] == "ventilation" and x["protective"] and x["costly"] for x in dec)
 
 
