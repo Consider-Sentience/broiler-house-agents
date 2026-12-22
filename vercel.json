@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/day.py": { "maxDuration": 300, "includeFiles": "{broiler_sim,config,data,prompts}/**" }
+  }
+}

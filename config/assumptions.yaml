@@ -40,3 +40,11 @@ economics:
   electricity_per_kwh: 0.15         # Assumption (scenario value)
   fan_kwh_per_1000_m3: 0.0294       # Derived: BESS-tested fans ~20 cfm/W at 0.10 in water = 34 m3/h per W
   heating_efficiency: 0.9           # Assumption
+
+humidity:
+  outside_dew_point_c: 14.0         # Assumption: typical summer air. Humidity is shown in the agent's report and does not drive any other part of the simulator
+  water_latent_heat_wh_per_g: 0.68  # physical constant
+
+monitor:
+  usual_losses_fraction: 0.0382     # Derived: mean total mortality, same source as mortality.baseline_daily_fraction
+  sensor_error_sd: 0.10             # Assumption: relative ammonia sensor error used to stress-test the monitor

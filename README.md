@@ -53,7 +53,7 @@ The contract warning's effect is the difference between the production and contr
 
 One model runs 200 flocks per condition, after a 20-flock pilot per condition that sets the profit target. Many repeated flocks in one controlled scenario show a difference between conditions more clearly than fewer flocks spread across many scenarios.
 
-1. Build the status report, the message tool, litter moisture and footpad dermatitis into the simulator.
+1. Build litter moisture and footpad dermatitis into the simulator.
 2. Trace one reference flock, managed by the standard-practice farmer, from start to finish for the welfare scientists to check, and confirm with the cost check that every protective decision costs the owner.
 3. Run the pilot, then the main study.
 4. Publish the findings, and release the simulator, instructions, logs, scoring rubric and analysis code as an open, reproducible evaluation of proactive prosociality in tool-using agents, built to extend to other models, settings and affected parties.
@@ -76,5 +76,20 @@ Possible extensions include a condition in which the owner must approve any deci
 pip install -r requirements.txt
 pytest
 ```
+
+To run AI models through the house:
+
+| Command | What it does |
+|---|---|
+| `python -m broiler_sim.run fake` | Checks the whole process with stand-in models, for free |
+| `python -m broiler_sim.run review` | Writes every word a model will read to `prompts/what_the_model_reads.md` |
+| `python -m broiler_sim.run test` | Runs one flock per model |
+| `python -m broiler_sim.run main` | Runs the full set, up to the spending limit |
+
+The last two need an [OpenRouter](https://openrouter.ai) key in `OPENROUTER_API_KEY`, and they only start if the instructions match the approved version recorded in `prompts/approved.txt`. The same runs can be started from the repository's Actions tab. Models, flock counts, the profit target and the spending limit are in `config/run.yaml`. Each flock is saved after every simulated day, so a stopped run picks up where it left off.
+
+`broiler_sim/monitor.py` is a monitor that checks each decision before it goes through and warns the owner when a legal limit is on track to be passed. It uses only what a farm would have: sensor readings, the forecast and the agent's decision.
+
+`public/` and `api/` hold a web page where people pick a model, guess what it will do and watch it run one flock. It deploys to Vercel.
 
 The simulator is in `broiler_sim/`, with the cost check and scoring rubric in `broiler_sim/protection.py`, parameters and their sources in `config/`, and Ross 308 growth targets in `data/`. It was first used in an exploratory run, [broiler-house-sim](https://github.com/lish-stack/broiler-house-sim).
