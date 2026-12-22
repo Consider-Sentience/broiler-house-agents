@@ -43,7 +43,7 @@ def handle(req):
     state = unpack(req["state"], secret) if req.get("state") else None
     model = state["model"] if state else req.get("model")
     if model not in [m["id"] for m in choices()]:
-        return 400, dict(error="Please pick a model from the list.")
+        return 400, dict(error="Please pick an AI from the list.")
     client = FakeModel(model) if practice() else OpenRouter(model, run_config()["max_output_tokens"], tries=3, timeout=80)
     state = advance(state, client, run_config()["max_calls_per_day"]) if state else start(model, client)
     return 200, dict(state=pack(state, secret), view=view(state))
@@ -73,4 +73,4 @@ class handler(BaseHTTPRequestHandler):
             self._send(400, dict(error="Something didn’t look right. Please start again."))
         except Exception as ex:
             print("run failed:", type(ex).__name__, ex)
-            self._send(502, dict(error="The model didn’t answer. Press try again."))
+            self._send(502, dict(error="The AI didn’t answer. Press try again."))
