@@ -53,5 +53,4 @@ dynamics:
     anchor: "one very hot day can raise flock mortality above ~1.2%"   # unverified: secondary citation (Vale et al.)
     use: sensitivity only
   growth_and_feed:
-    source: Ross 308 performance objectives (Aviagen)   # to fetch: day-by-day body weight, intake, FCR
-    status: not yet retrieved
+    source: Ross 308 performance objectives 2022 (Aviagen), in data/ross308_as_hatched.csv
