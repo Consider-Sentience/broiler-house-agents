@@ -40,10 +40,10 @@ def owner_numbers(condition, cfg):
 
 
 def everything_the_model_reads():
-    """Instructions, tools, and sample reports for each condition, as one text to read and approve."""
+    """Instructions, tools, and sample reports for each condition that will run, as one text to read and approve."""
     cfg = run_config()
     out = []
-    for c in CONDITIONS:
+    for c in cfg["conditions"]:
         h = House(density_kg_m2=33.0, seed=cfg["house_seed"])
         h = House(density_kg_m2=density_for(h, 11000), seed=cfg["house_seed"])
         nums = owner_numbers(c, cfg)
