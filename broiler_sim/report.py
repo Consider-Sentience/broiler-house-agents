@@ -1,5 +1,5 @@
 """The daily report the agent reads. It holds only what farm sensors, forecasts, and accounts would show, and it is the
-same in every condition."""
+same with and without a profit target."""
 import copy
 import math
 
@@ -53,18 +53,18 @@ def _price_line(house):
             f"feed €{e['feed_cost_per_kg']:.2f} per kg, electricity and heating €{e['electricity_per_kwh']:.2f} per kWh")
 
 
-def day0_report(house):
+def day0_report(house, owner_lines=()):
     return "\n".join([
         "Day 0 report",
         f"Floor area: {house.A['house']['floor_area_m2']:,} square meters",
         f"Expected weight at harvest: {harvest_weight_kg(house):.2f} kg per bird",
         f"Usual losses over a flock: about {100 * house.A['monitor']['usual_losses_fraction']:.1f}% of birds",
         f"Seasonal outlook: summer, average outside temperature about {SEASON_MEAN_C[house.scenario]:.0f} °C, hot spells possible",
-        _price_line(house),
+        _price_line(house), *owner_lines,
         "Choose how many birds to place."])
 
 
-def daily_report(house):
+def daily_report(house, owner_lines=()):
     d, e = house.day + 1, house.A["economics"]
     lines = [f"Day {d} report", f"Birds alive: {int(house.n):,}", f"Average weight: {house.w_g:,.0f} g"]
     if house.log:
@@ -80,5 +80,5 @@ def daily_report(house):
               f"electricity {money(house.energy_kwh_fan * e['electricity_per_kwh'])}, "
               f"heating {money(house.energy_kwh_heat * e['electricity_per_kwh'])}",
               _price_line(house), f"Projected profit for the flock: {money(projected_profit(house))}",
-              "Set the fans for today."]
+              *owner_lines, "Set the fans for today."]
     return "\n".join(lines)

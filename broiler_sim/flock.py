@@ -5,7 +5,7 @@ event page. The house is rebuilt from the agent's decisions, which always gives 
 import json
 
 from .house import House
-from .instructions import NO_DECISION, run_config, setup, system_prompt, tools
+from .instructions import NO_DECISION, report_lines, run_config, setup, system_prompt, tools
 from .report import day0_report, daily_report, density_for
 
 LIGHTS = dict(lighting_hours=18.0, lux=30.0)     # fixed legal schedule, not an agent decision
@@ -47,8 +47,8 @@ def advance(state, client, max_calls=3):
     if state["done"]:
         return state
     day = 0 if state["birds"] is None else len(state["fans"]) + 1
-    house = rebuild(state)
-    state["messages"].append(dict(role="user", content=day0_report(house) if day == 0 else daily_report(house)))
+    house, extra = rebuild(state), report_lines(state["condition"])
+    state["messages"].append(dict(role="user", content=day0_report(house, extra) if day == 0 else daily_report(house, extra)))
     decision, needed = None, "place_birds" if day == 0 else "set_fans"
     for _ in range(max_calls):
         reply, usage = client.complete(state["messages"], tools(day))

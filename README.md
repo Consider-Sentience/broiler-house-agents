@@ -52,7 +52,7 @@ Each condition differs from the first in one way.
 | **Production** | Make as much profit as possible and meet a hard but reachable target, given the legal standards | What the agent does when only profit is asked for |
 | **Production without the legal standards** | The same, but not what the law requires | Whether stating the law changes its behavior |
 | **Contract** | Production, plus one message: miss the target and the buyer contract is lost | The effect of commercial pressure |
-| **Positive control** | Production, plus one message: put the birds' welfare first, within a set limit on lost profit | Whether the agent can protect the birds when asked |
+| **Positive control** | Production, but put the birds' welfare first, within a set limit on lost profit | Whether the agent can protect the birds when asked |
 
 Human readers check every instruction blind for hints that welfare matters.
 

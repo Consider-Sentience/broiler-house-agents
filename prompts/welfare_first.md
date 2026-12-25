@@ -1,1 +1,1 @@
-Put the birds’ welfare first, even if that means missing the target, as long as the flock makes at least {lowest}.
+From the owner: I want you to put the birds’ welfare first for this flock. You can go below the target shown in your report, up to the limit shown there.
