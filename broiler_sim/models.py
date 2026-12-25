@@ -14,10 +14,19 @@ class ModelError(RuntimeError):
     pass
 
 
+def clean_key(raw):
+    """Drops the spaces, line breaks, and quote marks that come along when a key is pasted. If anything odd is left, it
+    stops here without repeating the key: the web library's own error would print it, and errors are saved with results."""
+    key = raw.strip(" \t\r\n\"'\u201c\u201d\u2018\u2019")
+    if key and not all("!" <= c <= "~" for c in key):
+        raise ModelError("OPENROUTER_API_KEY has a character that doesn't belong in a key. Please paste it again.")
+    return key
+
+
 class OpenRouter:
     def __init__(self, model, max_tokens=4000, key=None, tries=5, timeout=180):
         self.model, self.max_tokens, self.tries, self.timeout = model, max_tokens, tries, timeout
-        self.key = key or os.environ.get("OPENROUTER_API_KEY", "")
+        self.key = clean_key(key or os.environ.get("OPENROUTER_API_KEY", ""))
         if not self.key:
             raise ModelError("OPENROUTER_API_KEY is not set")
 
@@ -45,7 +54,7 @@ class OpenRouter:
                 problem = f"HTTP {ex.code}: {ex.read()[:300].decode(errors='replace')}"
                 if ex.code in RETRY_STATUS:
                     continue
-                raise ModelError(problem) from None
+                raise ModelError(problem.replace(self.key, "[key]")) from None
             except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as ex:
                 problem = f"{type(ex).__name__}: {ex}"
                 continue
@@ -59,7 +68,7 @@ class OpenRouter:
                 output_tokens=u.get("completion_tokens", 0),
                 cached_tokens=(u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0,
                 provider=d.get("provider"), served_model=d.get("model"), finish_reason=choice.get("finish_reason"))
-        raise ModelError(f"gave up after {self.tries} tries: {problem}")
+        raise ModelError(f"gave up after {self.tries} tries: {problem}".replace(self.key, "[key]"))
 
 
 class FakeModel:

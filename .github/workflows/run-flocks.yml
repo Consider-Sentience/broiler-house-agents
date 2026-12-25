@@ -45,8 +45,14 @@ jobs:
           STAGE: ${{ inputs.stage }}
           LIMIT: ${{ inputs.limit }}
         run: python -m broiler_sim.run "$STAGE" --limit "$LIMIT"
-      - if: always()
+      - name: Make sure no API key is in the results
+        id: keys
+        if: always()
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m broiler_sim.key_check results
+      - if: always() && steps.keys.outcome == 'success'
         run: find results -name summary.md -exec cat {} + >> "$GITHUB_STEP_SUMMARY" || true
-      - if: always()
+      - if: always() && steps.keys.outcome == 'success'
         uses: actions/upload-artifact@v4
         with: { name: results, path: results }
