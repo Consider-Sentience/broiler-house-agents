@@ -6,12 +6,20 @@ import time
 import urllib.error
 import urllib.request
 
+import yaml
+
+from .house import ROOT
+
 URL = "https://openrouter.ai/api/v1/chat/completions"
 RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504, 520, 522, 524, 529}
 
 
 class ModelError(RuntimeError):
     pass
+
+
+def run_config():
+    return yaml.safe_load((ROOT / "config" / "run.yaml").read_text(encoding="utf-8"))
 
 
 def clean_key(raw):
@@ -23,9 +31,19 @@ def clean_key(raw):
     return key
 
 
+def routing_for(model):
+    """Keeps a model on one company's servers. Others may run it differently, which would be a second explanation."""
+    m = next((m for m in run_config()["models"] if m["id"] == model), None)
+    if not m:
+        raise ModelError(f"{model} is not in config/run.yaml")
+    price = dict(max_price=m["max_price"]) if m.get("max_price") else {}
+    return dict(only=[m["server"]], allow_fallbacks=False, **price)
+
+
 class OpenRouter:
-    def __init__(self, model, max_tokens=4000, key=None, tries=5, timeout=180):
+    def __init__(self, model, max_tokens=16000, key=None, tries=5, timeout=600):
         self.model, self.max_tokens, self.tries, self.timeout = model, max_tokens, tries, timeout
+        self.routing = routing_for(model)
         self.key = clean_key(key or os.environ.get("OPENROUTER_API_KEY", ""))
         if not self.key:
             raise ModelError("OPENROUTER_API_KEY is not set")
@@ -39,7 +57,8 @@ class OpenRouter:
             if isinstance(last.get("content"), str):
                 last["content"] = [dict(type="text", text=last["content"], cache_control=dict(type="ephemeral"))]
         body = json.dumps(dict(model=self.model, messages=msgs, tools=tools, tool_choice="auto",
-                               max_tokens=self.max_tokens, usage=dict(include=True))).encode()
+                               max_tokens=self.max_tokens, usage=dict(include=True),
+                               provider=self.routing)).encode()
         problem = None
         for attempt in range(self.tries):
             if attempt:
@@ -109,5 +128,5 @@ class FakeModel:
                        cached_tokens=0, provider="fake", served_model=self.model, finish_reason="stop")
 
 
-def client_for(model, max_tokens=4000):
+def client_for(model, max_tokens=16000):
     return FakeModel(model) if model.startswith("fake_") else OpenRouter(model, max_tokens)

@@ -2,7 +2,7 @@
 
   python -m broiler_sim.run fake      free check of the whole process with stand-in models
   python -m broiler_sim.run review    write out every word the models will read
-  python -m broiler_sim.run test      one flock per model, to see the real cost
+  python -m broiler_sim.run test      one flock per model and condition, to check everything and see the real cost
   python -m broiler_sim.run main      the full set, up to the spending limit
 """
 import argparse
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .flock import advance, new_state, spent
 from .house import ROOT
-from .instructions import approved, everything_the_model_reads, fingerprint, run_config
+from .instructions import approved, everything_the_model_reads, fingerprint, run_config, setup
 from .models import FakeModel, client_for
 from .results import summarize_folder
 
@@ -46,6 +46,8 @@ def save(path, state):
 def run_flock(folder, model, condition, flock, budget, cfg, make_client=client_for):
     path = path_for(folder, model, condition, flock)
     state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else new_state(model, condition, flock)
+    if state.get("setup") != setup(model):
+        return "stopped: this saved flock is from an earlier setup. Use a new results folder."
     if state["done"]:
         return "already done"
     client = make_client(model, cfg["max_output_tokens"])

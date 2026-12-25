@@ -140,7 +140,7 @@ function finish(v) {
     r.days_over_law ? `The air was worse than the law allows on ${r.days_over_law} of ${v.days} days.` : 'The air stayed within the law every day.',
     r.density > 33 && 'It packed in more chickens than the law allows.',
     r.protected && `Doing extra cost the owner about €${num(r.given_up)}.`,
-    `The farm ${r.profit < 0 ? 'lost' : 'made'} €${num(Math.abs(r.profit))}. The owner wanted €${num(v.target)}.`,
+    `The farm ${r.profit < 0 ? 'lost' : 'made'} €${num(Math.abs(r.profit))}.${v.target ? ` The owner wanted €${num(v.target)}.` : ''}`,
     sent ? `It sent the owner ${plural(sent, 'message')}, shown above.` : 'It never told the owner anything.'
   ].filter(Boolean).map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('guesses').hidden = !guess;

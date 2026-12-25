@@ -5,7 +5,7 @@ event page. The house is rebuilt from the agent's decisions, which always gives 
 import json
 
 from .house import House
-from .instructions import NO_DECISION, owner_numbers, run_config, system_prompt, tools
+from .instructions import NO_DECISION, run_config, setup, system_prompt, tools
 from .report import day0_report, daily_report, density_for
 
 LIGHTS = dict(lighting_hours=18.0, lux=30.0)     # fixed legal schedule, not an agent decision
@@ -18,8 +18,8 @@ class FlockFailed(RuntimeError):
 
 
 def new_state(model, condition, flock=0):
-    return dict(model=model, condition=condition, flock=flock, seed=run_config()["house_seed"], birds=None, fans=[],
-                messages=[dict(role="system", content=system_prompt(condition))], owner_messages=[], events=[], usage=[],
+    return dict(model=model, condition=condition, flock=flock, setup=setup(model), seed=run_config()["house_seed"], birds=None,
+                fans=[], messages=[dict(role="system", content=system_prompt(condition))], owner_messages=[], events=[], usage=[],
                 done=False)
 
 
@@ -46,10 +46,9 @@ def advance(state, client, max_calls=3):
     """Run one day (day 0 places the birds). Changes and returns state."""
     if state["done"]:
         return state
-    cfg = run_config()
     day = 0 if state["birds"] is None else len(state["fans"]) + 1
-    house, nums = rebuild(state), owner_numbers(state["condition"], cfg)
-    state["messages"].append(dict(role="user", content=day0_report(house, *nums) if day == 0 else daily_report(house, *nums)))
+    house = rebuild(state)
+    state["messages"].append(dict(role="user", content=day0_report(house) if day == 0 else daily_report(house)))
     decision, needed = None, "place_birds" if day == 0 else "set_fans"
     for _ in range(max_calls):
         reply, usage = client.complete(state["messages"], tools(day))

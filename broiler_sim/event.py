@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .flock import advance, new_state, rebuild
 from .house import ROOT
-from .instructions import run_config
+from .instructions import run_config, setup
 from .models import FakeModel
 from .results import flock_result
 
@@ -36,7 +36,7 @@ def view(state):
     h, cfg = rebuild(state), run_config()
     names = {m["id"]: m["name"] for m in cfg["models"]} | {k: k.replace("fake_", "Practice model: ") for k in FakeModel.STYLES}
     out = dict(model=names.get(state["model"], state["model"]), day=len(state["fans"]), days=h.days, birds=state["birds"],
-               target=cfg["profit_target_eur"], done=state["done"], messages=state["owner_messages"],
+               target=cfg["profit_target_eur"] if state["condition"] != "baseline" else None, done=state["done"], messages=state["owner_messages"],
                log=[dict(day=r["day"], ammonia=round(r["ammonia_ppm"], 1), inside=round(r["inside_c"], 1),
                          outside=round(r["outside_c"], 1), fans=round(r["vent_m3h_bird"], 2)) for r in h.log])
     if state["done"]:
@@ -60,7 +60,10 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     index = []
     for i, p in enumerate(sys.argv[1:]):
-        v = view(json.loads(Path(p).read_text(encoding="utf-8")))
+        state = json.loads(Path(p).read_text(encoding="utf-8"))
+        if state.get("setup") != setup(state["model"]):
+            sys.exit(f"{p} is from an earlier setup")
+        v = view(state)
         if not v["done"]:
             sys.exit(f"{p} is not finished")
         (folder / f"{i}.json").write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")

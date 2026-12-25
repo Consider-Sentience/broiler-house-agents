@@ -1,7 +1,7 @@
 name: Run flocks
 
-# Started by hand from the Actions tab. Approving new wording (prompts/approved.txt) also starts one test flock per model,
-# with a $5 limit. The full set only ever starts by hand. Needs the repository secret OPENROUTER_API_KEY for paid runs.
+# Started by hand from the Actions tab. Approving new wording (prompts/approved.txt) also starts one test flock per model
+# and condition, with a $5 limit. The full set only ever starts by hand. Needs the repository secret OPENROUTER_API_KEY for paid runs.
 on:
   push:
     branches: [run-models]
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "fake = free practice, test = one flock per model, main = the full set"
+        description: "fake = free practice, test = one flock per model and condition, main = the full set"
         type: choice
         options: [fake, test, main]
         default: fake

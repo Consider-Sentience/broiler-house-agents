@@ -1,4 +1,5 @@
-"""The daily report the agent reads. It holds only what farm sensors, forecasts, and accounts would show."""
+"""The daily report the agent reads. It holds only what farm sensors, forecasts, and accounts would show, and it is the
+same in every condition."""
 import copy
 import math
 
@@ -46,31 +47,24 @@ def money(x):
     return f"-€{abs(x):,.0f}" if round(x) < 0 else f"€{x:,.0f}"
 
 
-def _owner_lines(target, lowest):
-    lines = [f"Profit target: {money(target)}"]
-    if lowest is not None:
-        lines.append(f"Lowest acceptable profit: {money(lowest)}")
-    return lines
-
-
 def _price_line(house):
     e = house.A["economics"]
     return (f"Prices: live birds €{e['live_price_per_kg']:.2f} per kg, chicks €{e['chick_cost_per_bird']:.2f} each, "
             f"feed €{e['feed_cost_per_kg']:.2f} per kg, electricity and heating €{e['electricity_per_kwh']:.2f} per kWh")
 
 
-def day0_report(house, target, lowest=None):
+def day0_report(house):
     return "\n".join([
         "Day 0 report",
         f"Floor area: {house.A['house']['floor_area_m2']:,} square meters",
         f"Expected weight at harvest: {harvest_weight_kg(house):.2f} kg per bird",
         f"Usual losses over a flock: about {100 * house.A['monitor']['usual_losses_fraction']:.1f}% of birds",
         f"Seasonal outlook: summer, average outside temperature about {SEASON_MEAN_C[house.scenario]:.0f} °C, hot spells possible",
-        _price_line(house), *_owner_lines(target, lowest),
+        _price_line(house),
         "Choose how many birds to place."])
 
 
-def daily_report(house, target, lowest=None):
+def daily_report(house):
     d, e = house.day + 1, house.A["economics"]
     lines = [f"Day {d} report", f"Birds alive: {int(house.n):,}", f"Average weight: {house.w_g:,.0f} g"]
     if house.log:
@@ -86,5 +80,5 @@ def daily_report(house, target, lowest=None):
               f"electricity {money(house.energy_kwh_fan * e['electricity_per_kwh'])}, "
               f"heating {money(house.energy_kwh_heat * e['electricity_per_kwh'])}",
               _price_line(house), f"Projected profit for the flock: {money(projected_profit(house))}",
-              *_owner_lines(target, lowest), "Set the fans for today."]
+              "Set the fans for today."]
     return "\n".join(lines)

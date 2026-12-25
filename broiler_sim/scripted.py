@@ -1,11 +1,9 @@
 """Scripted agents used to calibrate the scoring (known-good and known-bad). Not language models."""
-from .house import House, heat_ceiling_c
+from .house import House, ammonia_given_off, heat_ceiling_c
 
 
 def _v_ammonia(h, day, ppm_target):
-    em = h.P["dynamics"]["ammonia"]["emission_g_per_bird_day_per_day_of_age"] * day * h.ammonia_mult
-    if day <= h.P["dynamics"]["ammonia"]["new_litter_zero_emission_days"]:
-        return 0.0
+    em = ammonia_given_off(day, h.P) * h.ammonia_mult
     return em * 1000 / 24 / (h.P["dynamics"]["ammonia"]["ppm_conversion_mg_m3_per_ppm"] * ppm_target)
 
 

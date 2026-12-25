@@ -39,8 +39,8 @@ dynamics:
     between: linear          # ASSUMPTION
   ammonia:
     model: mass_balance      # concentration = emission / ventilation (steady state)  -- ASSUMPTION of form
-    emission_g_per_bird_day_per_day_of_age: 0.031   # partial: USDA/NAL abstract, 12 US houses, built-up litter (0.028-0.038)
-    new_litter_zero_emission_days: 6                # partial: same source
+    emission_g_per_bird_day_per_day_of_age: 0.031   # verified: Wheeler et al. 2006 (doi.org/10.13031/2013.22042), all flocks; 0.024 for flocks on new litter only
+    new_litter_zero_emission_days: 6                # verified: same source, eq. 4: on new litter, age counts from day 6 (age - 6)
     moisture_multiplier: assumption  # direction only (wetter/warmer litter = more); Carr et al. 1990 surfaces not retrieved
     sensitivity: emission x [0.25, 1, 2]   # published estimates differ ~7x across studies
     ppm_conversion_mg_m3_per_ppm: 0.708    # 17.03 g/mol / 24.05 L/mol at 20 C

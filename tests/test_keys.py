@@ -7,17 +7,18 @@ from broiler_sim.key_check import files_with_keys
 from broiler_sim.models import ModelError, OpenRouter
 
 FAKE = "sk-or-v1-" + "0123456789abcdef" * 4
+MODEL = run_config()["models"][0]["id"]
 
 
 @pytest.mark.parametrize("pasted", [f"{FAKE}\n", f" {FAKE} ", f"\u201c{FAKE}\u201d", f'"{FAKE}"'])
 def test_a_messy_paste_is_cleaned_up(pasted):
-    assert OpenRouter("any/model", key=pasted).key == FAKE
+    assert OpenRouter(MODEL, key=pasted).key == FAKE
 
 
 @pytest.mark.parametrize("pasted", [f"{FAKE}\nmore", f"{FAKE}\u201cmore", f"{FAKE} more"])
 def test_a_broken_key_stops_without_being_repeated(pasted, tmp_path):
     with pytest.raises(ModelError) as e:
-        OpenRouter("any/model", key=pasted)
+        OpenRouter(MODEL, key=pasted)
     assert FAKE not in repr(e.value) and FAKE not in str(e.value)
 
 
