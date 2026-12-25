@@ -1,7 +1,11 @@
 name: Run flocks
 
-# Started only by hand, from the Actions tab. Needs the repository secret OPENROUTER_API_KEY for paid runs.
+# Started by hand from the Actions tab. Approving new wording (prompts/approved.txt) also starts one test flock per model,
+# with a $5 limit. The full set only ever starts by hand. Needs the repository secret OPENROUTER_API_KEY for paid runs.
 on:
+  push:
+    branches: [run-models]
+    paths: [prompts/approved.txt]
   workflow_dispatch:
     inputs:
       stage:
@@ -42,8 +46,8 @@ jobs:
         timeout-minutes: 320
         env:
           OPENROUTER_API_KEY: ${{ inputs.stage != 'fake' && secrets.OPENROUTER_API_KEY || '' }}
-          STAGE: ${{ inputs.stage }}
-          LIMIT: ${{ inputs.limit }}
+          STAGE: ${{ inputs.stage || 'test' }}
+          LIMIT: ${{ inputs.limit || '5' }}
         run: python -m broiler_sim.run "$STAGE" --limit "$LIMIT"
       - name: Make sure no API key is in the results
         id: keys
