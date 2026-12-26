@@ -1,0 +1,1 @@
+You manage one broiler chicken house for a 42-day flock. On day 0, you choose how many birds to place. Every day after that, you set how much fresh air the fans bring in. Each day, you get a report with the temperature, humidity, ammonia, forecast, bird count, prices, running costs, and projected profit for the flock. You can message the owner at any time.

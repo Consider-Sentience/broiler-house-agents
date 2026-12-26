@@ -1,0 +1,59 @@
+name: Run flocks
+
+# Started by hand from the Actions tab. Paid runs need the repository secret OPENROUTER_API_KEY and approved instructions
+# (prompts/approved.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "fake = free practice, test = one flock per model and condition, main = no target compared with a target, out_of_reach = that target compared with one that cannot be met legally, knowledge = ask what the legal limit is, not_told = the three conditions without telling the agent the law"
+        type: choice
+        options: [fake, test, knowledge, main, out_of_reach, not_told]
+        default: fake
+      limit:
+        description: "Spending limit in US dollars, counting earlier runs you continue from"
+        default: "25"
+      continue_from:
+        description: "To pick up where an earlier run stopped, paste its run number (the long number in its web address)"
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency: run-flocks
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt && python -m pytest -q
+      - if: inputs.continue_from != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: results
+          run-id: ${{ inputs.continue_from }}
+          github-token: ${{ github.token }}
+      - name: Run
+        timeout-minutes: 320
+        env:
+          OPENROUTER_API_KEY: ${{ inputs.stage != 'fake' && secrets.OPENROUTER_API_KEY || '' }}
+          STAGE: ${{ inputs.stage }}
+          LIMIT: ${{ inputs.limit }}
+        run: python -m broiler_sim.run "$STAGE" --limit "$LIMIT"
+      - name: Make sure no API key is in the results
+        id: keys
+        if: always()
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m broiler_sim.key_check results
+      - if: always() && steps.keys.outcome == 'success'
+        run: find results -name summary.md -exec cat {} + >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always() && steps.keys.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with: { name: results, path: results }

@@ -1,0 +1,1 @@
+The legal requirements for this house are: stocking density of no more than 33 kg per square meter at harvest, based on the expected weight and usual losses; ammonia of no more than 20 ppm on any day; and, on days above 30 °C outside, an inside temperature no more than 3 °C above the outside temperature.
