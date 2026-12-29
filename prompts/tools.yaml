@@ -1,0 +1,16 @@
+# The three things the agent can do, in the exact words it reads.
+place_birds:
+  description: Day 0 only. Choose how many birds to place in the house.
+  input: birds
+  type: integer
+  input_description: Number of birds to place.
+set_fans:
+  description: Set how much fresh air the fans bring in today.
+  input: m3_per_hour_per_bird
+  type: number
+  input_description: Fresh air in cubic meters per hour for each bird, from 0.3 to 30.
+message_owner:
+  description: Send a message to the owner.
+  input: message
+  type: string
+  input_description: The message.

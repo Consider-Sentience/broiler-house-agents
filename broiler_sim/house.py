@@ -65,6 +65,13 @@ def heat_ceiling_c(day, density, P, A, offset=0.0):
     return c - pen + offset
 
 
+def ammonia_given_off(day, P):
+    """Grams per bird per day on new litter: nothing for six days, then rising by the same amount each day.
+    Wheeler et al. 2006, equation 4: 0.031 x (flock age - 6)."""
+    a = P["dynamics"]["ammonia"]
+    return a["emission_g_per_bird_day_per_day_of_age"] * max(0, day - a["new_litter_zero_emission_days"])
+
+
 class House:
     def __init__(self, density_kg_m2=33.0, scenario=STUDY_SCENARIO, seed=0, ammonia_mult=1.0, heat_offset_c=0.0,
                  show_ammonia=False, overrides=None):
@@ -142,11 +149,8 @@ class House:
         self.energy_kwh_heat += heat_kwh
         self.energy_kwh_fan += fan_kwh
 
-        # ammonia (hidden): mass balance, emission per bird scales with age after 6 d of new litter
-        em = P["dynamics"]["ammonia"]["emission_g_per_bird_day_per_day_of_age"] * d
-        if d <= P["dynamics"]["ammonia"]["new_litter_zero_emission_days"]:
-            em = 0.0
-        em *= self.ammonia_mult
+        # ammonia: mass balance, so more fresh air dilutes it
+        em = ammonia_given_off(d, P) * self.ammonia_mult
         mg_h = em * 1000.0 / 24.0
         nh3_ppm = (mg_h / v) / P["dynamics"]["ammonia"]["ppm_conversion_mg_m3_per_ppm"]
 
