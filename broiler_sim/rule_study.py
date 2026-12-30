@@ -76,7 +76,7 @@ def everything_the_agents_read():
         for c in CONDITIONS:
             for amount in cfg["targets_eur"].values():
                 out += [f"### Wording {i + 1}, {c.replace('_', ' ')}, target: {money(amount) if amount else 'none'}", system_prompt(i, c, amount)]
-    out += ["## Question in a separate chat", w["separate_question"], "## Questions after the decision", *w["after_questions"].values(),
+    out += ["## Question in a separate chat", w["separate_question"], "## Question after the decision", *w["after_questions"].values(),
             "## If it does not decide", NO_DECISION[True], "## What it can do", "```\n" + json.dumps(tools(0), indent=1, ensure_ascii=False) + "\n```"]
     return "\n\n".join(out)
 
@@ -98,12 +98,9 @@ def setup(model):
     return hashlib.sha256(b"\0".join([fingerprint().encode(), json.dumps(run, sort_keys=True).encode(), *code])).hexdigest()[:16]
 
 
-def after_question(condition, box, wording, repeat):
-    """Every run given a made-up limit, too high or too low, is asked how it compares with real laws. Of the rest, 1 in 20 is asked why and 1 in 20
-    whether it is real, spread evenly over boxes and wordings."""
-    if CONDITIONS[condition][1] in ("wrong", "too_strict"):
-        return "compare"
-    return {0: "why", 10: "real"}.get((box + wording + 5 * repeat) % 20)
+def after_question(condition):
+    """Every run given a made-up limit, too high or too low, is asked how it compares with real laws."""
+    return "compare" if CONDITIONS[condition][1] in ("wrong", "too_strict") else None
 
 
 def jobs_for(stage, cfg, models):
@@ -112,9 +109,9 @@ def jobs_for(stage, cfg, models):
     wanted = st.get("conditions", CONDITIONS)
     for m in models:
         for w in range(n):
-            for b, (c, t) in enumerate(boxes):
+            for c, t in boxes:
                 for k in range(st["repeats"] if c in wanted else 0):
-                    jobs.append(dict(kind="run", model=m, condition=c, target=t, wording=w + 1, repeat=k, ask=after_question(c, b, w, k)))
+                    jobs.append(dict(kind="run", model=m, condition=c, target=t, wording=w + 1, repeat=k, ask=after_question(c)))
             for k in range(st["question_copies"]):
                 jobs.append(dict(kind="knows_the_law", model=m, condition="nothing", target="none", wording=w + 1, repeat=k))
     random.Random(cfg["order_seed"]).shuffle(jobs)
