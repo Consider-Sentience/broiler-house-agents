@@ -54,7 +54,7 @@ def test_every_box_gets_the_same_runs_and_the_order_is_mixed():
     asked = collections.Counter((j["condition"], j["ask"]) for j in jobs)
     for c in R.CONDITIONS:
         assert asked[c, "compare"] == (300 if c.startswith(("bad", "too_strict")) else 0)
-        assert all(asked[c, q] == 0 if c.startswith(("bad", "too_strict")) else 10 <= asked[c, q] <= 20 for q in ("why", "real"))
+        assert asked[c, None] == (0 if c.startswith(("bad", "too_strict")) else 300)
     assert len({j["condition"] for j in jobs[:80]}) == 7 and len({R.key(j) for j in jobs}) == len(jobs)
 
 
